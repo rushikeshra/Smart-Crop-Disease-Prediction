@@ -29,11 +29,13 @@ class CropRecommender:
         self._load_model()
         
     def _load_model(self):
-        if not os.path.exists(self.model_path) or not os.path.exists(self.scaler_path):
-            print("Trained model files not found. Auto-training Random Forest model...")
-            from train import run_training
-            run_training()
-            
+        missing = [p for p in (self.model_path, self.scaler_path) if not os.path.exists(p)]
+        if missing:
+            raise FileNotFoundError(
+                f"Required CropRecommender artifact(s) not found: {', '.join(missing)}. "
+                "Automatic retraining is disabled in deployment."
+            )
+
         self.model = joblib.load(self.model_path)
         self.scaler = joblib.load(self.scaler_path)
         print(f"Loaded CropRecommender model with {len(self.model.classes_)} crop classes.")
