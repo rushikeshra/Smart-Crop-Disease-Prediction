@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Crop AI</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="main-content py-4">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 auth-card bg-white">
+                        <div class="text-center mb-4">
+                            <div class="auth-icon bg-success-subtle text-success mx-auto mb-2">
+                                <i class="fa-solid fa-arrow-right-to-bracket fs-4"></i>
+                            </div>
+                            <h3 class="fw-bold text-dark">Welcome Back</h3>
+                            <p class="text-muted small">Log in to your Smart Crop account to continue</p>
+                        </div>
+
+                        <div id="loginAlert" class="d-none mb-3"></div>
+
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold small">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-semibold small">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="loginSubmitBtn" class="btn btn-forest w-100 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Log In
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 border-top pt-3">
+                            <p class="text-muted small mb-0">Don't have an account? <a href="register.html" class="text-success fw-semibold text-decoration-none">Create Account</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="appFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="js/env.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            if (SmartCropAPI.isAuthenticated()) {
+                window.location.href = "dashboard.html";
+                return;
+            }
+            await SmartCropUI.initShell("login");
+
+            const form = document.getElementById("loginForm");
+            const btn = document.getElementById("loginSubmitBtn");
+            const origBtnHtml = btn.innerHTML;
+            let submitting = false;
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                if (submitting) return;
+                SmartCropUI.hideAlert("loginAlert");
+
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+
+                submitting = true;
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Signing in...';
+
+                try {
+                    const res = await SmartCropAPI.login(email, password);
+                    SmartCropAPI.setAuth(res.token, res.user);
+                    const params = new URLSearchParams(window.location.search);
+                    const next = params.get("next");
+                    window.location.href = next && !next.startsWith("http") ? next : "dashboard.html";
+                } catch (err) {
+                    SmartCropUI.showAlert("loginAlert", err.message || "Login failed.", "danger");
+                    submitting = false;
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnHtml;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

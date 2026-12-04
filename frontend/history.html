@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnosis History - Smart Crop AI</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="main-content py-4">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1" data-i18n="history.title">Prediction History</h2>
+                    <p class="text-muted small mb-0" data-i18n="history.subtitle">Complete record of your past crop leaf scans and diagnosis recommendations.</p>
+                </div>
+                <a href="predict.html" class="btn btn-forest px-4 py-2 fw-semibold shadow-sm">
+                    <i class="bi bi-cloud-arrow-up-fill me-2"></i> <span data-i18n="history.upload_btn">Upload Leaf Photo</span>
+                </a>
+            </div>
+
+            <div id="historyAlert" class="d-none mb-3"></div>
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white" id="historyCardBody">
+                <div class="text-center py-5 text-muted">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Loading diagnosis history...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="appFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="js/env.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const ok = await SmartCropUI.initShell("history", { authRequired: true });
+            if (!ok) return;
+
+            async function loadHistory(lang) {
+                const body = document.getElementById("historyCardBody");
+                try {
+                    const data = await SmartCropAPI.getPredictions(lang);
+                    const preds = data.predictions || [];
+                    if (preds.length === 0) {
+                        body.innerHTML = `
+                        <div class="text-center py-5">
+                            <h5 class="fw-bold text-dark">${SmartCropUI.escapeHtml(SmartCropUI.t("history.empty_title"))}</h5>
+                            <p class="text-muted small mb-3">${SmartCropUI.escapeHtml(SmartCropUI.t("history.empty_subtitle"))}</p>
+                            <a href="predict.html" class="btn btn-forest px-4 py-2 fw-semibold">${SmartCropUI.escapeHtml(SmartCropUI.t("history.upload_btn"))}</a>
+                        </div>`;
+                        return;
+                    }
+                    body.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Crop</th>
+                                    <th>Diagnosed Disease</th>
+                                    <th>Confidence</th>
+                                    <th>Date &amp; Time</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${preds.map((p) => {
+                                    const conf = Number(p.confidence || 0);
+                                    const bar = conf >= 80 ? "bg-success" : conf >= 60 ? "bg-warning" : "bg-danger";
+                                    return `
+                                    <tr>
+                                        <td class="ps-4"><span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">${SmartCropUI.escapeHtml(p.localized_crop || p.crop)}</span></td>
+                                        <td>
+                                            <div class="fw-bold text-dark">${SmartCropUI.escapeHtml(p.localized_disease || p.disease)}</div>
+                                            <small class="text-muted">${SmartCropUI.escapeHtml(p.class_name)}</small>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center" style="max-width: 140px;">
+                                                <div class="progress flex-grow-1 me-2" style="height: 6px;"><div class="progress-bar ${bar}" style="width:${conf}%"></div></div>
+                                                <span class="fw-bold small">${conf.toFixed(1)}%</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-muted small">${SmartCropUI.escapeHtml(p.timestamp)}</td>
+                                        <td class="text-end pe-4">
+                                            <a href="result.html?id=${encodeURIComponent(p.id)}" class="btn btn-outline-forest btn-sm px-3">
+                                                <i class="bi bi-eye me-1"></i> ${SmartCropUI.escapeHtml(SmartCropUI.t("history.view_result"))}
+                                            </a>
+                                        </td>
+                                    </tr>`;
+                                }).join("")}
+                            </tbody>
+                        </table>
+                    </div>`;
+                } catch (err) {
+                    SmartCropUI.showAlert("historyAlert", err.message || "Failed to load history.", "danger");
+                }
+            }
+
+            window.onSmartCropLanguageChanged = (newLang) => loadHistory(newLang);
+            await loadHistory(SmartCropAPI.getLanguage());
+        });
+    </script>
+</body>
+</html>

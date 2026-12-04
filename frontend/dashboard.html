@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Crop AI</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="main-content py-4">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1" data-i18n="dashboard.title">Agronomist &amp; Farmer Dashboard</h2>
+                    <p class="text-muted small mb-0" data-i18n="dashboard.subtitle">Overview of your AI leaf diagnostic records, crop recommendations, and agricultural insights</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="crop-recommendation.html" class="btn btn-outline-forest px-3 py-2 fw-semibold">
+                        <i class="bi bi-flower1 me-1"></i> <span data-i18n="nav.crop_recommendation">Recommend Crop</span>
+                    </a>
+                    <a href="predict.html" class="btn btn-forest px-4 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-cloud-arrow-up-fill me-1"></i> <span data-i18n="nav.upload_leaf">Upload Leaf Photo</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="dashboardAlert" class="d-none mb-3"></div>
+
+            <!-- Stats Row -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-success-subtle text-success me-3"><i class="fa-solid fa-chart-line fs-4"></i></div>
+                            <div>
+                                <span class="text-muted small text-uppercase fw-semibold" data-i18n="dashboard.total_scans">Total Leaf Scans</span>
+                                <h3 class="fw-bold text-dark mb-0" id="statTotalPredictions">-</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-primary-subtle text-primary me-3"><i class="fa-solid fa-seedling fs-4"></i></div>
+                            <div>
+                                <span class="text-muted small text-uppercase fw-semibold" data-i18n="dashboard.supported_crops">Supported Crops</span>
+                                <h4 class="fw-bold text-dark mb-0">10</h4>
+                                <small class="text-primary fw-semibold" data-i18n="dashboard.supported_crops_sub">10 Crops (31 Pathologies)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-warning-subtle text-warning me-3"><i class="bi bi-flower1 fs-4"></i></div>
+                            <div>
+                                <span class="text-muted small text-uppercase fw-semibold">Soil Recommendations</span>
+                                <h3 class="fw-bold text-dark mb-0" id="statTotalCrops">-</h3>
+                                <small class="text-success fw-semibold">22 Crop Species</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-info-subtle text-info me-3"><i class="fa-solid fa-circle-check fs-4"></i></div>
+                            <div>
+                                <span class="text-muted small text-uppercase fw-semibold" data-i18n="dashboard.model_accuracy">Diagnostic Precision</span>
+                                <h4 class="fw-bold text-dark mb-0">94.9%</h4>
+                                <small class="text-info fw-semibold" data-i18n="dashboard.model_accuracy_sub">94.9% Benchmark Macro F1</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
+                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-success"></i> <span data-i18n="dashboard.recent_predictions_title">Recent Disease Predictions</span></h5>
+                            <a href="history.html" class="btn btn-outline-forest btn-sm" data-i18n="dashboard.view_all_history">View All History</a>
+                        </div>
+                        <div class="card-body p-0" id="recentPredictionsBody">
+                            <div class="text-center py-5 text-muted">
+                                <span class="spinner-border spinner-border-sm me-2"></span> Loading recent diagnoses...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-flower1 me-2 text-success"></i> <span data-i18n="dashboard.recent_crop_rec_title">Recent Crop Recommendations</span></h5>
+                            <a href="crop-history.html" class="btn btn-outline-forest btn-sm">View Crop History</a>
+                        </div>
+                        <div class="card-body p-0" id="recentCropsBody">
+                            <div class="text-center py-4 text-muted">Loading crop recommendations...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-forest text-white">
+                        <h6 class="fw-bold text-lime mb-2"><i class="fa-solid fa-circle-info me-2"></i> <span data-i18n="ood.photo_tips_title">Recommended Leaf Photography Tips:</span></h6>
+                        <ul class="small ps-3 mb-0 text-white-50">
+                            <li class="mb-2" data-i18n="ood.tip_single_leaf">Single Leaf: Photograph a single leaf close-up.</li>
+                            <li class="mb-2" data-i18n="ood.tip_focus">Focus &amp; Lighting: Ensure spots or lesions are in focus.</li>
+                            <li class="mb-2" data-i18n="ood.tip_background">Neutral Background: Avoid complex backgrounds.</li>
+                            <li class="mb-0" data-i18n="ood.tip_crops">Supported Crops: Apple, Bell Pepper, Corn, Cotton, Grape, Green Gram, Pigeon Pea, Potato, Soybean, Tomato.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="appFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="js/env.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const ok = await SmartCropUI.initShell("dashboard", { authRequired: true });
+            if (!ok) return;
+
+            try {
+                const data = await SmartCropAPI.getDashboard();
+                const stats = data.stats || {};
+                document.getElementById("statTotalPredictions").textContent = stats.total_predictions ?? 0;
+                document.getElementById("statTotalCrops").textContent = stats.total_crop_recommendations ?? 0;
+
+                const predContainer = document.getElementById("recentPredictionsBody");
+                const preds = data.recent_predictions || [];
+                if (preds.length === 0) {
+                    predContainer.innerHTML = `
+                    <div class="text-center py-5">
+                        <h5 class="fw-bold text-dark mb-1">${SmartCropUI.escapeHtml(SmartCropUI.t("dashboard.no_predictions_yet"))}</h5>
+                        <p class="text-muted small mb-3">${SmartCropUI.escapeHtml(SmartCropUI.t("history.empty_subtitle"))}</p>
+                        <a href="predict.html" class="btn btn-forest px-4 py-2 fw-semibold">${SmartCropUI.escapeHtml(SmartCropUI.t("dashboard.upload_first_leaf"))}</a>
+                    </div>`;
+                } else {
+                    predContainer.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>Crop</th><th>Disease</th><th>Confidence</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                ${preds.map((p) => `
+                                <tr>
+                                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">${SmartCropUI.escapeHtml(SmartCropUI.getCropDisplay(p.crop))}</span></td>
+                                    <td class="fw-semibold text-dark">${SmartCropUI.escapeHtml(SmartCropUI.getDiseaseDisplay(p.class_name || p.disease))}</td>
+                                    <td><strong>${Number(p.confidence).toFixed(1)}%</strong></td>
+                                    <td><a href="result.html?id=${encodeURIComponent(p.id)}" class="btn btn-sm btn-outline-forest"><i class="bi bi-eye"></i> View</a></td>
+                                </tr>`).join("")}
+                            </tbody>
+                        </table>
+                    </div>`;
+                }
+
+                const cropsContainer = document.getElementById("recentCropsBody");
+                const crops = data.recent_crops || [];
+                if (crops.length === 0) {
+                    cropsContainer.innerHTML = `
+                    <div class="text-center py-4">
+                        <p class="text-muted small mb-2">No soil-based crop recommendations run yet.</p>
+                        <a href="crop-recommendation.html" class="btn btn-sm btn-forest">Recommend Crop for Soil</a>
+                    </div>`;
+                } else {
+                    cropsContainer.innerHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th>Recommended Crop</th><th>Suitability</th><th>Action</th></tr></thead>
+                            <tbody>
+                                ${crops.map((c) => `
+                                <tr>
+                                    <td><span class="badge bg-success-subtle text-success text-capitalize px-3 py-1">${SmartCropUI.escapeHtml(c.recommended_crop)}</span></td>
+                                    <td><strong>${Number(c.confidence).toFixed(1)}%</strong></td>
+                                    <td><a href="crop-result.html?id=${encodeURIComponent(c.id)}" class="btn btn-sm btn-outline-forest">View Advice</a></td>
+                                </tr>`).join("")}
+                            </tbody>
+                        </table>
+                    </div>`;
+                }
+            } catch (err) {
+                SmartCropUI.showAlert("dashboardAlert", err.message || "Failed to load dashboard.", "danger");
+            }
+        });
+    </script>
+</body>
+</html>

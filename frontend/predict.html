@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Prediction - Smart Crop AI</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="main-content py-4">
+        <div class="container" id="predictMainContainer">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 predict-card bg-white">
+                        <div class="text-center mb-4">
+                            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill mb-2 fw-semibold">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> <span data-i18n="predict.badge">AI Leaf Diagnosis</span>
+                            </span>
+                            <h2 class="fw-bold text-dark" data-i18n="predict.title">Crop Disease Prediction</h2>
+                            <p class="text-muted small" data-i18n="predict.subtitle">Upload a clear photo of a crop leaf for real-time MobileNetV2 deep learning disease diagnosis</p>
+                        </div>
+
+                        <ul class="nav nav-pills nav-fill bg-light p-1 rounded-4 mb-4 border" id="predictMethodTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active rounded-4 py-2" id="tab-upload-btn" data-bs-toggle="pill" data-bs-target="#tab-upload" type="button" role="tab">
+                                    <i class="fa-solid fa-cloud-arrow-up me-2"></i> <span data-i18n="predict.tab_upload">Upload Photo File</span>
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link rounded-4 py-2" id="tab-camera-btn" data-bs-toggle="pill" data-bs-target="#tab-camera" type="button" role="tab">
+                                    <i class="fa-solid fa-camera me-2"></i> <span data-i18n="predict.tab_camera">Live Camera Capture</span>
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div id="predictErrorAlert" class="d-none mb-3" role="alert"></div>
+
+                        <form id="uploadForm">
+                            <input type="hidden" id="cameraBase64Input" value="">
+
+                            <div class="tab-content mb-4">
+                                <!-- TAB 1: FILE UPLOAD -->
+                                <div class="tab-pane fade show active" id="tab-upload" role="tabpanel">
+                                    <div class="upload-dropzone border-2 border-dashed rounded-4 p-5 text-center" id="dropzone">
+                                        <input type="file" name="image" id="fileInput" class="d-none" accept=".jpg, .jpeg, .png, image/*">
+                                        <div id="uploadPlaceholder">
+                                            <div class="icon-circle bg-success-subtle text-success mx-auto mb-3"><i class="fa-solid fa-cloud-arrow-up fs-2"></i></div>
+                                            <h5 class="fw-bold text-dark mb-1" data-i18n="predict.dropzone_title">Click to browse or drag &amp; drop a leaf photo</h5>
+                                            <p class="text-muted small mb-0" data-i18n="predict.dropzone_subtitle">Supported image formats: JPG, JPEG, PNG (Max 16MB)</p>
+                                        </div>
+                                        <div id="previewContainer" class="d-none">
+                                            <img id="imagePreview" src="#" alt="Leaf Preview" class="img-fluid rounded-4 shadow-sm mb-3 preview-image" style="max-height: 280px; object-fit: contain;">
+                                            <div>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" id="removeUploadBtn">
+                                                    <i class="bi bi-trash me-1"></i> <span data-i18n="predict.change_image">Change Image</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TAB 2: LIVE CAMERA -->
+                                <div class="tab-pane fade" id="tab-camera" role="tabpanel">
+                                    <div class="camera-container rounded-4 p-3 text-center position-relative overflow-hidden shadow-sm" style="min-height: 320px;">
+                                        <div id="cameraLiveView" class="position-relative">
+                                            <video id="cameraVideo" autoplay playsinline muted class="rounded-3 w-100 shadow-sm" style="max-height: 340px; object-fit: cover; background: #000;"></video>
+                                            <div class="camera-reticle position-absolute top-50 start-50 translate-middle">
+                                                <div class="reticle-box"></div>
+                                                <span class="badge bg-dark bg-opacity-75 text-white px-3 py-1 rounded-pill mt-2 small">
+                                                    <i class="fa-solid fa-leaf text-success me-1"></i> Center Leaf in Viewfinder
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div id="cameraCapturedView" class="d-none text-center">
+                                            <img id="cameraPreviewImg" src="#" alt="Captured Leaf" class="img-fluid rounded-3 shadow mb-2" style="max-height: 340px; object-fit: contain;">
+                                            <div class="small text-white-50 mb-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Photo captured. Ready for diagnosis.</div>
+                                        </div>
+                                        <div class="camera-toolbar mt-3 d-flex flex-wrap justify-content-center align-items-center gap-2">
+                                            <button type="button" id="startCameraBtn" class="btn btn-outline-light btn-sm px-3 d-none"><i class="fa-solid fa-video me-1"></i> Open Camera</button>
+                                            <button type="button" id="snapPhotoBtn" class="btn btn-forest px-4 py-2 fw-semibold"><i class="fa-solid fa-camera me-1"></i> Snap Leaf Photo</button>
+                                            <button type="button" id="switchCameraBtn" class="btn btn-outline-light btn-sm px-3"><i class="fa-solid fa-arrows-rotate me-1"></i> Switch Camera</button>
+                                            <button type="button" id="retakePhotoBtn" class="btn btn-outline-danger btn-sm px-3 d-none"><i class="fa-solid fa-rotate-left me-1"></i> Retake Photo</button>
+                                        </div>
+                                        <div id="cameraAlert" class="alert alert-warning py-2 px-3 small mt-3 d-none text-start mb-0"></div>
+                                        <canvas id="cameraCanvas" class="d-none"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" id="submitUploadBtn" class="btn btn-forest btn-lg py-3 fw-semibold shadow-sm" disabled>
+                                    <i class="fa-solid fa-magnifying-glass-chart me-2"></i> <span id="submitBtnText" data-i18n="predict.submit_btn">Run AI Diagnosis on Uploaded Leaf</span>
+                                </button>
+                            </div>
+
+                            <!-- Immediate Loading Feedback Panel -->
+                            <div id="loadingOverlay" class="d-none mt-4 p-4 rounded-4 bg-light border border-success-subtle text-center" role="status" aria-live="polite">
+                                <div class="spinner-border text-success mb-2" style="width: 2.5rem; height: 2.5rem;" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <h6 class="fw-bold text-forest mb-1">Analyzing your plant image...</h6>
+                                <p class="text-muted small mb-0">Running foliar verification and MobileNetV2 disease classification on the AI backend.</p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="appFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="js/env.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const ok = await SmartCropUI.initShell("predict", { authRequired: true });
+            if (!ok) return;
+
+            const container = document.getElementById("predictMainContainer");
+            const dropzone = document.getElementById("dropzone");
+            const fileInput = document.getElementById("fileInput");
+            const uploadPlaceholder = document.getElementById("uploadPlaceholder");
+            const previewContainer = document.getElementById("previewContainer");
+            const imagePreview = document.getElementById("imagePreview");
+            const removeUploadBtn = document.getElementById("removeUploadBtn");
+            const submitBtn = document.getElementById("submitUploadBtn");
+            const submitBtnText = document.getElementById("submitBtnText");
+            const loadingOverlay = document.getElementById("loadingOverlay");
+            const uploadForm = document.getElementById("uploadForm");
+            const cameraBase64Input = document.getElementById("cameraBase64Input");
+            const origSubmitHTML = submitBtn.innerHTML;
+            let isSubmitting = false;
+
+            function resetUpload() {
+                fileInput.value = "";
+                imagePreview.src = "#";
+                uploadPlaceholder.classList.remove("d-none");
+                previewContainer.classList.add("d-none");
+                submitBtn.disabled = true;
+            }
+
+            function handleFileSelect(file) {
+                SmartCropUI.hideAlert("predictErrorAlert");
+                if (file.size > 16 * 1024 * 1024) {
+                    SmartCropUI.showAlert("predictErrorAlert", "File size exceeds 16MB limit. Please choose a smaller image.", "danger");
+                    resetUpload();
+                    return;
+                }
+                const validTypes = ["image/jpeg", "image/jpg", "image/png"];
+                const extOk = /\.(jpe?g|png)$/i.test(file.name || "");
+                if (!validTypes.includes((file.type || "").toLowerCase()) && !extOk) {
+                    SmartCropUI.showAlert("predictErrorAlert", "Unsupported file format. Please upload JPG, JPEG, or PNG images.", "danger");
+                    resetUpload();
+                    return;
+                }
+                cameraBase64Input.value = "";
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.src = e.target.result;
+                    uploadPlaceholder.classList.add("d-none");
+                    previewContainer.classList.remove("d-none");
+                    submitBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            dropzone.addEventListener("click", (e) => {
+                if (e.target !== removeUploadBtn && !removeUploadBtn.contains(e.target)) {
+                    fileInput.click();
+                }
+            });
+            ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); }));
+            ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
+            dropzone.addEventListener("drop", (e) => {
+                if (e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+            fileInput.addEventListener("change", function () {
+                if (this.files && this.files[0]) handleFileSelect(this.files[0]);
+            });
+            removeUploadBtn.addEventListener("click", (e) => { e.stopPropagation(); resetUpload(); });
+
+            // Camera Capture Controls
+            const cameraVideo = document.getElementById("cameraVideo");
+            const cameraCanvas = document.getElementById("cameraCanvas");
+            const cameraLiveView = document.getElementById("cameraLiveView");
+            const cameraCapturedView = document.getElementById("cameraCapturedView");
+            const cameraPreviewImg = document.getElementById("cameraPreviewImg");
+            const snapBtn = document.getElementById("snapPhotoBtn");
+            const retakeBtn = document.getElementById("retakePhotoBtn");
+            const switchBtn = document.getElementById("switchCameraBtn");
+            const startBtn = document.getElementById("startCameraBtn");
+            const cameraAlert = document.getElementById("cameraAlert");
+            let stream = null;
+            let facingMode = "environment";
+
+            function stopCamera() {
+                if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+                if (cameraVideo) cameraVideo.srcObject = null;
+            }
+            async function startCamera() {
+                cameraAlert.classList.add("d-none");
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    cameraAlert.textContent = "Live camera access is unavailable in this browser. Please use Upload Photo File.";
+                    cameraAlert.classList.remove("d-none");
+                    snapBtn.classList.add("d-none");
+                    startBtn.classList.remove("d-none");
+                    return;
+                }
+                try {
+                    stopCamera();
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+                    cameraVideo.srcObject = stream;
+                    await cameraVideo.play();
+                    startBtn.classList.add("d-none");
+                    snapBtn.classList.remove("d-none");
+                    cameraLiveView.classList.remove("d-none");
+                    cameraCapturedView.classList.add("d-none");
+                } catch (err) {
+                    cameraAlert.textContent = "Camera access denied or unavailable. Please use Upload Photo File.";
+                    cameraAlert.classList.remove("d-none");
+                    startBtn.classList.remove("d-none");
+                    snapBtn.classList.add("d-none");
+                }
+            }
+            snapBtn.addEventListener("click", () => {
+                const w = cameraVideo.videoWidth || 640;
+                const h = cameraVideo.videoHeight || 480;
+                cameraCanvas.width = w;
+                cameraCanvas.height = h;
+                cameraCanvas.getContext("2d").drawImage(cameraVideo, 0, 0, w, h);
+                const dataUrl = cameraCanvas.toDataURL("image/jpeg", 0.92);
+                SmartCropUI.hideAlert("predictErrorAlert");
+                fileInput.value = "";
+                cameraBase64Input.value = dataUrl;
+                cameraPreviewImg.src = dataUrl;
+                cameraLiveView.classList.add("d-none");
+                cameraCapturedView.classList.remove("d-none");
+                snapBtn.classList.add("d-none");
+                retakeBtn.classList.remove("d-none");
+                submitBtn.disabled = false;
+                stopCamera();
+            });
+            retakeBtn.addEventListener("click", () => {
+                cameraBase64Input.value = "";
+                cameraCapturedView.classList.add("d-none");
+                cameraLiveView.classList.remove("d-none");
+                retakeBtn.classList.add("d-none");
+                snapBtn.classList.remove("d-none");
+                submitBtn.disabled = true;
+                startCamera();
+            });
+            startBtn.addEventListener("click", startCamera);
+            switchBtn.addEventListener("click", () => { facingMode = facingMode === "environment" ? "user" : "environment"; startCamera(); });
+            document.getElementById("tab-camera-btn").addEventListener("shown.bs.tab", () => {
+                if (cameraBase64Input.value) submitBtn.disabled = false;
+                else { submitBtn.disabled = true; startCamera(); }
+            });
+            document.getElementById("tab-upload-btn").addEventListener("shown.bs.tab", () => {
+                stopCamera();
+                submitBtn.disabled = !(fileInput.files && fileInput.files.length > 0);
+            });
+            window.addEventListener("beforeunload", stopCamera);
+
+            // Submit Diagnosis via Reusable SmartCropAPI Client
+            uploadForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                const hasFile = fileInput.files && fileInput.files.length > 0;
+                const hasCam = cameraBase64Input.value.trim() !== "";
+                if (!hasFile && !hasCam) {
+                    SmartCropUI.showAlert("predictErrorAlert", "Please select a leaf image file or capture a leaf photo first.", "warning");
+                    return;
+                }
+
+                isSubmitting = true;
+                SmartCropUI.hideAlert("predictErrorAlert");
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Analyzing your plant image...';
+                loadingOverlay.classList.remove("d-none");
+
+                const fd = new FormData();
+                if (hasFile) fd.append("image", fileInput.files[0]);
+                if (hasCam) fd.append("camera_base64", cameraBase64Input.value);
+                fd.append("lang", SmartCropAPI.getLanguage());
+
+                try {
+                    const res = await SmartCropAPI.predictLeaf(fd);
+                    stopCamera();
+                    if (res.prediction_id) {
+                        window.history.pushState({ predId: res.prediction_id }, "", `result.html?id=${encodeURIComponent(res.prediction_id)}`);
+                    }
+                    const handleLangSwitch = async (newLang, predId) => {
+                        if (predId) {
+                            const updated = await SmartCropAPI.getPrediction(predId, newLang);
+                            updated.status = "success";
+                            SmartCropUI.renderDiagnosisResult(container, updated, handleLangSwitch);
+                        }
+                    };
+                    SmartCropUI.renderDiagnosisResult(container, res, handleLangSwitch);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                } catch (err) {
+                    SmartCropUI.showAlert("predictErrorAlert", err.message || "Prediction failed. Please try again.", "danger");
+                    isSubmitting = false;
+                    loadingOverlay.classList.add("d-none");
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origSubmitHTML;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop Disease Prediction &amp; Advisory System</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="main-content py-4">
+        <div class="container">
+            <!-- Hero Section -->
+            <div class="p-4 p-md-5 mb-5 bg-white rounded-4 shadow-sm hero-banner border">
+                <div class="container-fluid py-2">
+                    <div class="row align-items-center">
+                        <div class="col-lg-7">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold border border-success-subtle">
+                                    <i class="fa-solid fa-microchip me-1"></i> <span data-i18n="home.hero_badge">AI Agricultural Diagnostic Intelligence</span>
+                                </span>
+                                <span id="backendStatusBadge" class="badge bg-light text-muted px-3 py-2 rounded-pill border">
+                                    <i class="fa-solid fa-circle-notch fa-spin me-1"></i> Checking AI Engine...
+                                </span>
+                            </div>
+                            <h1 class="display-5 fw-bold text-dark mb-3" data-i18n="home.hero_title">Smart Foliar Disease Diagnosis &amp; Crop Advisory</h1>
+                            <p class="col-md-11 fs-5 text-muted mb-4" data-i18n="home.hero_subtitle">
+                                High-precision deep learning diagnosis for 10 major agricultural crops with strict out-of-distribution rejection and soil-climate crop recommendation.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2" id="heroCtaGroup">
+                                <a href="register.html" class="btn btn-forest btn-lg px-4 py-2 fw-semibold">
+                                    <i class="bi bi-person-plus-fill me-2"></i> <span data-i18n="nav.register">Register</span>
+                                </a>
+                                <a href="login.html" class="btn btn-outline-forest btn-lg px-4 py-2">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i> <span data-i18n="nav.login">Login</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                            <div class="hero-image-card p-3 bg-white rounded-4 shadow-sm border text-center">
+                                <img src="assets/images/hero_leaf.jpg" alt="Crop Leaf Diagnosis AI" class="img-fluid rounded-3 mb-3 hero-img" style="object-fit: cover; max-height: 270px; width: 100%;">
+                                <div class="d-flex justify-content-around text-start border-top pt-2">
+                                    <div>
+                                        <small class="text-muted d-block">Supported Crops</small>
+                                        <span class="fw-bold text-dark">10 Crops (31 Pathologies)</span>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block">AI Model</small>
+                                        <span class="fw-bold text-success">MobileNetV2 CNN</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="row my-5">
+                <div class="col-12 text-center mb-4">
+                    <h2 class="fw-bold text-dark">How It Works</h2>
+                    <p class="text-muted">A streamlined deep learning and agricultural advisory pipeline.</p>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-3 feature-card">
+                        <div class="feature-icon bg-success-subtle text-success mx-auto mb-3"><i class="fa-solid fa-cloud-arrow-up fs-3"></i></div>
+                        <h5 class="fw-bold">1. Upload Leaf</h5>
+                        <p class="text-muted small">Upload or drag &amp; drop a clear leaf photo directly in your browser.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-3 feature-card">
+                        <div class="feature-icon bg-primary-subtle text-primary mx-auto mb-3"><i class="fa-solid fa-brain fs-3"></i></div>
+                        <h5 class="fw-bold">2. CNN Classification</h5>
+                        <p class="text-muted small">MobileNetV2 transfer learning model classifies exact crop + disease condition.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-3 feature-card">
+                        <div class="feature-icon bg-warning-subtle text-warning mx-auto mb-3"><i class="fa-solid fa-shield-halved fs-3"></i></div>
+                        <h5 class="fw-bold">3. Confidence Guard</h5>
+                        <p class="text-muted small">Two-stage foliar &amp; centroid OOD gate guards against false diagnoses on unsupported crops.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-3 feature-card">
+                        <div class="feature-icon bg-info-subtle text-info mx-auto mb-3"><i class="fa-solid fa-notes-medical fs-3"></i></div>
+                        <h5 class="fw-bold">4. Agronomic Advisory</h5>
+                        <p class="text-muted small">Instant actionable recommendations for symptoms, biological cures, and fungicides.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supported Crops & Pathogens -->
+            <div class="row my-5">
+                <div class="col-12 text-center mb-4">
+                    <h2 class="fw-bold text-dark">Supported Crops &amp; Pathogens</h2>
+                    <p class="text-muted">High-precision classification across 31 conditions with strict morphological class isolation.</p>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden border-success"><div class="card-header bg-forest text-white py-3 d-flex justify-content-between align-items-center"><h5 class="fw-bold mb-0"><i class="fa-solid fa-seedling me-2 text-lime"></i> Soybean</h5><span class="badge bg-lime text-dark fw-bold">Active</span></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Healthy Foliage (Trifoliate Leaf)</li><li class="list-group-item">Bacterial Blight (Pseudomonas savastanoi)</li><li class="list-group-item">Frogeye Leaf Spot (Cercospora sojina)</li><li class="list-group-item">Soybean Rust (Phakopsora pachyrhizi)</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden border-info"><div class="card-header bg-forest text-white py-3 d-flex justify-content-between align-items-center"><h5 class="fw-bold mb-0"><i class="fa-solid fa-cloud me-2 text-lime"></i> Cotton</h5><span class="badge bg-info text-white fw-bold">New</span></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Bacterial Blight / Angular Leaf Spot</li><li class="list-group-item">Alternaria Leaf Spot</li><li class="list-group-item">Leaf Curl Virus</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden border-success"><div class="card-header bg-forest text-white py-3 d-flex justify-content-between align-items-center"><h5 class="fw-bold mb-0"><i class="fa-solid fa-leaf me-2 text-lime"></i> Green Gram</h5><span class="badge bg-success text-white fw-bold">New</span></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Cercospora Leaf Spot</li><li class="list-group-item">Yellow Mosaic Virus (MYMV)</li><li class="list-group-item">Powdery Mildew</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden border-warning"><div class="card-header bg-forest text-white py-3 d-flex justify-content-between align-items-center"><h5 class="fw-bold mb-0"><i class="fa-solid fa-seedling me-2 text-lime"></i> Pigeon Pea</h5><span class="badge bg-warning text-dark fw-bold">New</span></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Sterility Mosaic Disease (PPSMV)</li><li class="list-group-item">Phytophthora Blight</li><li class="list-group-item">Cercospora Leaf Spot</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden"><div class="card-header bg-forest text-white py-3"><h5 class="fw-bold mb-0"><i class="fa-solid fa-apple-whole me-2 text-lime"></i> Tomato</h5></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Early Blight (Alternaria solani)</li><li class="list-group-item">Late Blight (Phytophthora infestans)</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden"><div class="card-header bg-forest text-white py-3"><h5 class="fw-bold mb-0"><i class="fa-solid fa-bowl-rice me-2 text-lime"></i> Potato</h5></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Early Blight (Alternaria solani)</li><li class="list-group-item">Late Blight (Phytophthora infestans)</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden"><div class="card-header bg-forest text-white py-3"><h5 class="fw-bold mb-0"><i class="fa-solid fa-pepper-hot me-2 text-lime"></i> Bell Pepper</h5></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Bacterial Spot (Xanthomonas)</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden"><div class="card-header bg-forest text-white py-3"><h5 class="fw-bold mb-0"><i class="fa-solid fa-wheat-awn me-2 text-lime"></i> Corn (Maize)</h5></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Common Rust (Puccinia sorghi)</li><li class="list-group-item">Healthy Foliage</li></ul></div></div></div>
+                <div class="col-lg-4 col-md-6 mb-4"><div class="card h-100 border rounded-4 shadow-sm overflow-hidden"><div class="card-header bg-forest text-white py-3"><h5 class="fw-bold mb-0"><i class="fa-solid fa-tree me-2 text-lime"></i> Apple &amp; Grape</h5></div><div class="card-body"><ul class="list-group list-group-flush small"><li class="list-group-item">Apple Scab, Black Rot, Healthy</li><li class="list-group-item">Grape Black Rot, Healthy</li></ul></div></div></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="appFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="js/env.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            await SmartCropUI.initShell("index");
+            const cta = document.getElementById("heroCtaGroup");
+            if (cta && SmartCropAPI.isAuthenticated()) {
+                cta.innerHTML = `
+                    <a href="predict.html" class="btn btn-forest btn-lg px-4 py-2 fw-semibold">
+                        <i class="bi bi-cloud-arrow-up-fill me-2"></i> ${SmartCropUI.t("nav.upload_leaf")}
+                    </a>
+                    <a href="crop-recommendation.html" class="btn btn-outline-forest btn-lg px-3 py-2 fw-semibold">
+                        <i class="bi bi-flower1 me-1"></i> ${SmartCropUI.t("nav.crop_recommendation")}
+                    </a>
+                    <a href="dashboard.html" class="btn btn-outline-secondary btn-lg px-3 py-2 fw-semibold">
+                        <i class="bi bi-speedometer2 me-1"></i> ${SmartCropUI.t("nav.dashboard")}
+                    </a>`;
+            }
+
+            const badge = document.getElementById("backendStatusBadge");
+            try {
+                const h = await SmartCropAPI.health();
+                if (badge && h && h.status === "ok") {
+                    badge.className = "badge bg-success text-white px-3 py-2 rounded-pill";
+                    badge.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> AI Engine Online';
+                }
+            } catch (e) {
+                if (badge) {
+                    badge.className = "badge bg-warning-subtle text-dark px-3 py-2 rounded-pill border";
+                    badge.innerHTML = '<i class="fa-solid fa-clock me-1"></i> Backend Waking / Offline';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

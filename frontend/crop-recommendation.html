@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precision Crop Recommendation - Smart Crop AI</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="main-content py-4">
+        <div class="container my-3" id="cropRecContainer">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                        <div class="text-center mb-4">
+                            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fs-6 mb-2 fw-semibold">
+                                <i class="fa-solid fa-microchip me-1"></i> Precision Agriculture &bull; Random Forest AI
+                            </span>
+                            <h2 class="fw-bold text-dark">Crop Recommendation System</h2>
+                            <p class="text-muted small col-md-10 mx-auto">
+                                Enter your field's soil nutrient parameters (NPK) and local climate metrics to discover the most suitable crop across 22 major crop categories.
+                            </p>
+
+                            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                                <small class="text-muted align-self-center me-1"><i class="fa-solid fa-wand-magic-sparkles text-primary me-1"></i> Quick Demo Presets:</small>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill" data-preset="90,42,43,20.8,82.0,6.5,202.9">Rice Profile</button>
+                                <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill" data-preset="71,54,16,22.6,65.0,6.2,70.5">Maize Profile</button>
+                                <button type="button" class="btn btn-sm btn-outline-info text-dark rounded-pill" data-preset="104,28,30,26.5,58.0,6.8,150.0">Coffee Profile</button>
+                            </div>
+                        </div>
+
+                        <div id="cropErrorAlert" class="d-none mb-3"></div>
+
+                        <form id="cropForm">
+                            <div class="p-3 bg-light rounded-4 mb-4">
+                                <h5 class="fw-bold text-forest mb-3"><i class="fa-solid fa-flask-vial text-success me-2"></i> 1. Soil Nutrients (NPK in kg/ha)</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-dark small">Nitrogen (N)</label>
+                                        <input type="number" step="any" min="0" max="200" id="inputN" class="form-control" placeholder="e.g. 90" required>
+                                        <small class="text-muted xx-small">Range: 0 - 140 kg/ha</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-dark small">Phosphorus (P)</label>
+                                        <input type="number" step="any" min="0" max="200" id="inputP" class="form-control" placeholder="e.g. 42" required>
+                                        <small class="text-muted xx-small">Range: 5 - 145 kg/ha</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold text-dark small">Potassium (K)</label>
+                                        <input type="number" step="any" min="0" max="300" id="inputK" class="form-control" placeholder="e.g. 43" required>
+                                        <small class="text-muted xx-small">Range: 5 - 205 kg/ha</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-4 mb-4">
+                                <h5 class="fw-bold text-forest mb-3"><i class="fa-solid fa-cloud-sun text-primary me-2"></i> 2. Environmental &amp; Climate Metrics</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold text-dark small">Ambient Temperature (&deg;C)</label>
+                                        <input type="number" step="any" min="8" max="45" id="inputTemp" class="form-control" placeholder="e.g. 20.8" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold text-dark small">Relative Humidity (%)</label>
+                                        <input type="number" step="any" min="14" max="100" id="inputHum" class="form-control" placeholder="e.g. 82.0" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold text-dark small">Soil pH Value</label>
+                                        <input type="number" step="any" min="3.5" max="9.9" id="inputPH" class="form-control" placeholder="e.g. 6.5" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold text-dark small">Seasonal Rainfall (mm)</label>
+                                        <input type="number" step="any" min="20" max="300" id="inputRain" class="form-control" placeholder="e.g. 202.9" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" id="recommendSubmitBtn" class="btn btn-forest btn-lg py-3 fw-semibold shadow-sm">
+                                    <i class="bi bi-flower1 me-2"></i> Compute Optimal Crop Recommendation
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="appFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="js/env.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const ok = await SmartCropUI.initShell("crop", { authRequired: true });
+            if (!ok) return;
+
+            document.querySelectorAll("[data-preset]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const [n, p, k, t, h, ph, r] = btn.getAttribute("data-preset").split(",");
+                    document.getElementById("inputN").value = n;
+                    document.getElementById("inputP").value = p;
+                    document.getElementById("inputK").value = k;
+                    document.getElementById("inputTemp").value = t;
+                    document.getElementById("inputHum").value = h;
+                    document.getElementById("inputPH").value = ph;
+                    document.getElementById("inputRain").value = r;
+                });
+            });
+
+            const form = document.getElementById("cropForm");
+            const btn = document.getElementById("recommendSubmitBtn");
+            const origHtml = btn.innerHTML;
+            const container = document.getElementById("cropRecContainer");
+            let submitting = false;
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                if (submitting) return;
+                SmartCropUI.hideAlert("cropErrorAlert");
+
+                submitting = true;
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Analyzing Soil Nutrients &amp; Climate...';
+
+                try {
+                    const res = await SmartCropAPI.recommendCrop({
+                        N: parseFloat(document.getElementById("inputN").value),
+                        P: parseFloat(document.getElementById("inputP").value),
+                        K: parseFloat(document.getElementById("inputK").value),
+                        temperature: parseFloat(document.getElementById("inputTemp").value),
+                        humidity: parseFloat(document.getElementById("inputHum").value),
+                        ph: parseFloat(document.getElementById("inputPH").value),
+                        rainfall: parseFloat(document.getElementById("inputRain").value),
+                    });
+                    const data = res.data || {};
+                    if (data.recommendation_id) {
+                        window.history.pushState({ recId: data.recommendation_id }, "", `crop-result.html?id=${encodeURIComponent(data.recommendation_id)}`);
+                    }
+                    SmartCropUI.renderCropResult(container, data);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                } catch (err) {
+                    SmartCropUI.showAlert("cropErrorAlert", err.message || "Failed to compute crop recommendation.", "danger");
+                    submitting = false;
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
