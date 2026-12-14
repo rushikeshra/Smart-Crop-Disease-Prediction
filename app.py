@@ -90,6 +90,7 @@ os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 _MODEL = None
 _CLASS_NAMES = None
 _VALIDATOR = None
+_ML_LOAD_ERROR = None
 _MODEL_LOCK = threading.Lock()
 _CROP_RECOMMENDER = None
 _RECOMMENDER_LOCK = threading.Lock()
@@ -149,19 +150,21 @@ def is_likely_foliar_image(image_path):
 
 def load_ml_model():
     """Load all ML models ONCE via the shared CropSystemValidator singleton (no duplicate weights in RAM)."""
-    global _MODEL, _CLASS_NAMES, _VALIDATOR
+    global _MODEL, _CLASS_NAMES, _VALIDATOR, _ML_LOAD_ERROR
     if _VALIDATOR is not None and _MODEL is not None and _CLASS_NAMES is not None:
         return _MODEL, _CLASS_NAMES
 
     with _MODEL_LOCK:
         if _VALIDATOR is None:
             try:
+                _ML_LOAD_ERROR = None
                 from ml.crop_validator import CropSystemValidator
                 _VALIDATOR = CropSystemValidator.get_instance()
                 _MODEL = _VALIDATOR.disease_model
                 _CLASS_NAMES = _VALIDATOR.disease_classes
             except Exception as e:
-                print(f"[ML ERROR] Failed to initialize CropSystemValidator: {e}")
+                _ML_LOAD_ERROR = str(e)
+                print(f"[ML ERROR] Failed to initialize CropSystemValidator: {e}", flush=True)
                 _VALIDATOR = None
         return _MODEL, _CLASS_NAMES
 
@@ -301,12 +304,28 @@ def inject_template_context():
 @app.route("/api/health")
 def health_check():
     """Lightweight health check endpoint for Render / Vercel frontend / load balancers."""
-    return jsonify({
-        "status": "ok",
-        "ml_ready": _VALIDATOR is not None,
-        "recommender_ready": _CROP_RECOMMENDER is not None,
+    ml_ready = _VALIDATOR is not None
+    rec_ready = _CROP_RECOMMENDER is not None
+    if ml_ready and rec_ready:
+        status_str = "ok"
+    elif _ML_LOAD_ERROR:
+        status_str = "error"
+    else:
+        status_str = "warming_up"
+
+    payload = {
+        "status": status_str,
+        "ml_ready": ml_ready,
+        "recommender_ready": rec_ready,
         "db_engine": db_module.DB_ENGINE,
-    })
+    }
+    if _ML_LOAD_ERROR:
+        payload["error"] = _ML_LOAD_ERROR
+
+    # Render deploy probe (/health) waits until TensorFlow models are loaded before routing traffic
+    if request.path == "/health" and not ml_ready:
+        return jsonify(payload), 503
+    return jsonify(payload), 200
 
 @app.route("/set-language/<lang_code>")
 def set_language(lang_code):

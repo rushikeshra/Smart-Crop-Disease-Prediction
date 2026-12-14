@@ -163,6 +163,45 @@
         );
     }
 
+    async function waitUntilReady(onProgress, maxWaitMs) {
+        const deadline = Date.now() + (maxWaitMs || 120000);
+        const startTs = Date.now();
+        let attempt = 0;
+
+        while (true) {
+            attempt += 1;
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) {
+                throw new Error("AI backend took too long to wake up. Please try again.");
+            }
+            const probeTimeout = Math.min(45000, Math.max(8000, remaining));
+            try {
+                const h = await request("/api/health", { timeoutMs: probeTimeout, skipAuthRedirect: true });
+                if (h && h.status === "error") {
+                    throw new Error(h.error || "ML model initialization failed on backend.");
+                }
+                if (h && h.status === "ok" && h.ml_ready) {
+                    return h;
+                }
+            } catch (err) {
+                if (err && err.payload && err.payload.status === "error") {
+                    throw err;
+                }
+                if (Date.now() >= deadline - 1500) {
+                    throw err;
+                }
+            }
+
+            if (typeof onProgress === "function") {
+                onProgress({
+                    attempt: attempt,
+                    elapsedSec: Math.max(1, Math.round((Date.now() - startTs) / 1000)),
+                });
+            }
+            await new Promise((resolve) => setTimeout(resolve, 2500));
+        }
+    }
+
     global.SmartCropAPI = {
         getBaseUrl: () => API_BASE_URL,
         getToken,
@@ -172,7 +211,8 @@
         isAuthenticated: () => Boolean(getToken()),
         getLanguage,
         setLanguage,
-        health: () => request("/api/health", { timeoutMs: 65000, skipAuthRedirect: true }),
+        health: (opts) => request("/api/health", Object.assign({ timeoutMs: 65000, skipAuthRedirect: true }, opts || {})),
+        waitUntilReady,
         register: (name, email, password, confirm_password) =>
             jsonPost("/api/auth/register", { name, email, password, confirm_password }, { skipAuthRedirect: true }),
         login: (email, password) =>
@@ -189,14 +229,14 @@
             request("/api/predict", {
                 method: "POST",
                 body: formData,
-                timeoutMs: 90000,
+                timeoutMs: 120000,
             }),
         getPredictions: (lang) =>
             request(`/api/predictions?lang=${encodeURIComponent(lang || getLanguage())}`),
         getPrediction: (id, lang) =>
             request(`/api/predictions/${encodeURIComponent(id)}?lang=${encodeURIComponent(lang || getLanguage())}`),
         recommendCrop: (params) =>
-            jsonPost("/api/crop/recommend", params, { timeoutMs: 65000 }),
+            jsonPost("/api/crop/recommend", params, { timeoutMs: 95000 }),
         getCropHistory: () => request("/api/crop/history"),
         getCropResult: (id) => request(`/api/crop/history/${encodeURIComponent(id)}`),
         getCrops: () => request("/api/crops", { skipAuthRedirect: true }),

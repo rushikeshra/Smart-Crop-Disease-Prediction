@@ -128,6 +128,7 @@
         document.addEventListener("DOMContentLoaded", async function () {
             const ok = await SmartCropUI.initShell("predict", { authRequired: true });
             if (!ok) return;
+            SmartCropAPI.health({ timeoutMs: 110000 }).catch(() => {});
 
             const container = document.getElementById("predictMainContainer");
             const dropzone = document.getElementById("dropzone");

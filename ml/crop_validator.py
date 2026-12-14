@@ -176,6 +176,7 @@ class CropSystemValidator:
         self._allowed_class_map = {}
         self._crop_infer = None
         self._disease_infer = None
+        self._infer_lock = threading.Lock()
         self.init_time_sec = 0.0
         self.load_models()
 
@@ -395,7 +396,8 @@ class CropSystemValidator:
         if self._crop_infer is None or not self.crop_classes:
             return False, None, None, None, "Crop classification model is not available."
 
-        feat_tensor, preds_tensor = self._crop_infer(x_tensor)
+        with self._infer_lock:
+            feat_tensor, preds_tensor = self._crop_infer(x_tensor)
         preds = preds_tensor.numpy()[0]
         top_idx = int(np.argmax(preds))
         top_crop = self.crop_classes[top_idx]
@@ -540,7 +542,8 @@ class CropSystemValidator:
             }
 
         t_dis_start = time.perf_counter()
-        raw_disease_preds = self._disease_infer(x_tensor).numpy()[0]
+        with self._infer_lock:
+            raw_disease_preds = self._disease_infer(x_tensor).numpy()[0]
         disease_inf_ms = (time.perf_counter() - t_dis_start) * 1000.0
 
         # Extract probabilities strictly for the allowed classes of this validated crop

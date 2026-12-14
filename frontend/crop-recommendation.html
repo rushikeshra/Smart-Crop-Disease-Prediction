@@ -107,6 +107,7 @@
         document.addEventListener("DOMContentLoaded", async function () {
             const ok = await SmartCropUI.initShell("crop", { authRequired: true });
             if (!ok) return;
+            SmartCropAPI.health({ timeoutMs: 110000 }).catch(() => {});
 
             document.querySelectorAll("[data-preset]").forEach((btn) => {
                 btn.addEventListener("click", () => {

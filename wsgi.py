@@ -1,3 +1,1 @@
-from app import app, initialize_app
-
-initialize_app()
+from app import app
