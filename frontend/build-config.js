@@ -7,6 +7,7 @@ const path = require("path");
 
 const rawUrl =
     process.env.BACKEND_API_URL ||
+    process.env.VITE_API_BASE_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
     process.env.VITE_API_URL ||
     "";

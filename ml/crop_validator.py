@@ -1,4 +1,5 @@
 import os
+import gc
 import json
 import time
 import logging
@@ -207,13 +208,8 @@ class CropSystemValidator:
                             inputs=self.crop_model.input,
                             outputs=[feat_output, self.crop_model.output],
                         )
-                        self.crop_feat_extractor = tf.keras.Model(
-                            inputs=self.crop_model.input,
-                            outputs=feat_output,
-                        )
                     except Exception:
                         self.crop_dual_model = None
-                        self.crop_feat_extractor = None
                     print(f"[ML SUCCESS] Crop Classifier model loaded from {os.path.basename(candidate_path)}.")
                     break
                 except Exception as e:
@@ -330,6 +326,7 @@ class CropSystemValidator:
             self._disease_infer = _disease_fn
             _ = self._disease_infer(dummy)
 
+        gc.collect()
         self.init_time_sec = round(time.perf_counter() - t_start, 3)
         print(f"[TIMING] CropSystemValidator models loaded & warmed up in {self.init_time_sec:.3f}s")
 

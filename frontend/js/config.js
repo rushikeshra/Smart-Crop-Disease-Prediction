@@ -90,7 +90,7 @@
     }
 
     async function request(path, options) {
-        const opts = Object.assign({ method: "GET", timeoutMs: 20000 }, options || {});
+        const opts = Object.assign({ method: "GET", timeoutMs: 65000 }, options || {});
         if (!API_BASE_URL) {
             throw new Error("Backend API URL is not configured. Set BACKEND_API_URL in Vercel Environment Variables and redeploy.");
         }
@@ -172,7 +172,7 @@
         isAuthenticated: () => Boolean(getToken()),
         getLanguage,
         setLanguage,
-        health: () => request("/api/health", { timeoutMs: 10000, skipAuthRedirect: true }),
+        health: () => request("/api/health", { timeoutMs: 65000, skipAuthRedirect: true }),
         register: (name, email, password, confirm_password) =>
             jsonPost("/api/auth/register", { name, email, password, confirm_password }, { skipAuthRedirect: true }),
         login: (email, password) =>
@@ -189,14 +189,14 @@
             request("/api/predict", {
                 method: "POST",
                 body: formData,
-                timeoutMs: 65000,
+                timeoutMs: 90000,
             }),
         getPredictions: (lang) =>
             request(`/api/predictions?lang=${encodeURIComponent(lang || getLanguage())}`),
         getPrediction: (id, lang) =>
             request(`/api/predictions/${encodeURIComponent(id)}?lang=${encodeURIComponent(lang || getLanguage())}`),
         recommendCrop: (params) =>
-            jsonPost("/api/crop/recommend", params, { timeoutMs: 25000 }),
+            jsonPost("/api/crop/recommend", params, { timeoutMs: 65000 }),
         getCropHistory: () => request("/api/crop/history"),
         getCropResult: (id) => request(`/api/crop/history/${encodeURIComponent(id)}`),
         getCrops: () => request("/api/crops", { skipAuthRedirect: true }),

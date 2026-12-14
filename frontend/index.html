@@ -143,16 +143,24 @@
             }
 
             const badge = document.getElementById("backendStatusBadge");
+            const slowWakeTimer = setTimeout(() => {
+                if (badge && badge.textContent.includes("Checking")) {
+                    badge.className = "badge bg-warning-subtle text-dark px-3 py-2 rounded-pill border";
+                    badge.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-1"></i> Waking AI Engine (~30s on Free tier)...';
+                }
+            }, 3000);
             try {
                 const h = await SmartCropAPI.health();
+                clearTimeout(slowWakeTimer);
                 if (badge && h && h.status === "ok") {
                     badge.className = "badge bg-success text-white px-3 py-2 rounded-pill";
                     badge.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> AI Engine Online';
                 }
             } catch (e) {
+                clearTimeout(slowWakeTimer);
                 if (badge) {
-                    badge.className = "badge bg-warning-subtle text-dark px-3 py-2 rounded-pill border";
-                    badge.innerHTML = '<i class="fa-solid fa-clock me-1"></i> Backend Waking / Offline';
+                    badge.className = "badge bg-danger-subtle text-danger px-3 py-2 rounded-pill border";
+                    badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i> AI Engine Unavailable';
                 }
             }
         });

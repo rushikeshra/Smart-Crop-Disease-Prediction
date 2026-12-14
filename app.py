@@ -1,5 +1,6 @@
 import io
 import os
+import gc
 import sys
 import time
 import subprocess
@@ -1104,6 +1105,7 @@ def initialize_app():
     get_disease_info_cache()
     load_ml_model()
     load_crop_recommender()
+    gc.collect()
     print(f"[STARTUP] Smart Crop AI ready in {time.perf_counter() - t0:.3f}s")
 
 

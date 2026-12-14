@@ -328,7 +328,7 @@
             <div class="col-lg-4 mb-4">
                 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 85px;">
                     <div class="text-center mb-3">
-                        ${imgSrc ? `<img src="${imgSrc}" alt="Diagnosed Leaf" class="img-fluid rounded-4 shadow-sm result-leaf-img mb-3" style="max-height:240px;width:100%;object-fit:cover;">` : ""}
+                        ${imgSrc ? `<img src="${imgSrc}" alt="Diagnosed Leaf" class="img-fluid rounded-4 shadow-sm result-leaf-img mb-3" style="max-height:240px;width:100%;object-fit:cover;" onerror="this.style.display='none'">` : ""}
                         <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold border border-success-subtle">
                             <i class="fa-solid fa-circle-check me-1"></i> ${escapeHtml(t("result.complete_badge"))}
                         </span>
